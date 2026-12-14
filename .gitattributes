@@ -1,0 +1,25 @@
+# Normalise text files to LF
+* text=auto eol=lf
+
+# Python source files
+*.py text eol=lf
+
+# Configuration files
+*.json text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+*.md text eol=lf
+
+# Ollama configuration
+Modelfile text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.gguf binary
+*.safetensors binary
+*.png binary
+*.jpg binary
+*.wav binary

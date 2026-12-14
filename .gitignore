@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+
+models/ollama/
+*.gguf
+*.safetensors
+
+training/checkpoints/
+training/exports/
+
+data/
+logs/
