@@ -1,7 +1,10 @@
 from time import perf_counter
+
 from ollama import Client
+
 from december.core.config import Config
-from december.core.modes import IntelligenceMode
+from december.core.modes import IntelligenceMode, RoutingMode
+from december.core.router import IntelligenceRouter, RoutingDecision
 
 class DecemberEngine:
 
@@ -19,6 +22,17 @@ class DecemberEngine:
             self.config.intelligence["default_mode"]
         )
 
+        routing_config = self.config.intelligence["routing"]
+
+        self.routing_mode = RoutingMode(
+            routing_config["default_policy"]
+        )
+
+        self.router = IntelligenceRouter(
+            threshold=routing_config["complexity_threshold"]
+        )
+
+        self.last_decision = None
         self.last_metrics = {}
         self.connection_error = None
 
@@ -34,17 +48,69 @@ class DecemberEngine:
             return False
 
     def set_mode(self, mode: IntelligenceMode):
+
         self.mode = IntelligenceMode(mode)
 
+        self.routing_mode = RoutingMode(
+            self.mode.value
+        )
+
+    def set_routing_mode(self, mode: RoutingMode):
+
+        self.routing_mode = RoutingMode(mode)
+
+        if self.routing_mode != RoutingMode.AUTO:
+
+            self.mode = IntelligenceMode(
+                self.routing_mode.value
+            )
+
     def get_mode(self):
+
         return self.mode.value
+
+    def get_routing_mode(self):
+
+        return self.routing_mode.value
+
+    def resolve_mode(self, prompt: str):
+
+        if self.routing_mode == RoutingMode.AUTO:
+
+            decision = self.router.route(prompt)
+
+        else:
+
+            decision = RoutingDecision(
+                mode=IntelligenceMode(
+                    self.routing_mode.value
+                ),
+                score=0,
+                reason="Manual mode override"
+            )
+
+        self.mode = decision.mode
+        self.last_decision = decision
+
+        return decision
 
     def generate(self, messages):
 
         self.last_metrics = {}
 
+        latest_prompt = next(
+            (
+                message["content"]
+                for message in reversed(messages)
+                if message["role"] == "user"
+            ),
+            ""
+        )
+
+        decision = self.resolve_mode(latest_prompt)
+
         mode_config = self.config.intelligence[
-            self.mode.value
+            decision.mode.value
         ]
 
         start_time = perf_counter()
@@ -73,6 +139,7 @@ class DecemberEngine:
             if content:
 
                 if first_token_time is None:
+
                     first_token_time = (
                         perf_counter() - start_time
                     )
@@ -91,7 +158,10 @@ class DecemberEngine:
                 )
 
                 self.last_metrics = {
+                    "routing_policy": self.get_routing_mode(),
                     "mode": self.get_mode(),
+                    "complexity_score": decision.score,
+                    "routing_reason": decision.reason,
                     "generated_tokens": eval_count,
                     "prompt_tokens": (
                         chunk.prompt_eval_count or 0

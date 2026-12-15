@@ -13,19 +13,23 @@
         "keep_alive": "5m"
     },
     "intelligence": {
-        "default_mode": "reflex",
-        "reflex": {
-            "think": false,
-            "temperature": 0.7,
-            "top_p": 0.8,
-            "top_k": 20
-        },
-        "cognitive": {
-            "think": true,
-            "temperature": 0.6,
-            "top_p": 0.95,
-            "top_k": 20
-        }
+    "default_mode": "reflex",
+    "routing": {
+        "default_policy": "auto",
+        "complexity_threshold": 2
+    },
+    "reflex": {
+        "think": false,
+        "temperature": 0.7,
+        "top_p": 0.8,
+        "top_k": 20
+    },
+    "cognitive": {
+        "think": true,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20
+    }
     },
     "conversation": {
         "persistent_memory": false
