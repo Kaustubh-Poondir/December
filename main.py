@@ -6,7 +6,12 @@ from rich.text import Text
 from december.core.engine import DecemberEngine
 from december.core.modes import IntelligenceMode, RoutingMode
 
+from december.conversation.session import ConversationSession
+from december.conversation.context import ContextBudgetError
+
+
 console = Console()
+
 
 def display_banner(engine):
 
@@ -45,6 +50,16 @@ def display_banner(engine):
         style="yellow"
     )
 
+    context_status = (
+        "ENABLED" if engine.context_enabled
+        else "DISABLED"
+    )
+
+    banner.append(
+        f"Context : {context_status}\n",
+        style="cyan"
+    )
+
     banner.append(
         "Status  : ONLINE",
         style="bold green"
@@ -75,7 +90,10 @@ def display_help():
         "/cognitive": "Force deep reasoning mode",
         "/route": "Inspect last routing decision",
         "/status": "Display system statistics",
-        "/clear": "Clear conversation context",
+        "/session": "Display session statistics",
+        "/context": "Display context diagnostics",
+        "/clear": "Clear current conversation",
+        "/new": "Start a new conversation session",
         "/help": "Display available commands",
         "/exit": "Terminate session"
     }
@@ -87,7 +105,7 @@ def display_help():
     console.print(table)
 
 
-def display_status(engine, messages):
+def display_status(engine, session):
 
     table = Table(
         title="December System Status",
@@ -111,12 +129,23 @@ def display_status(engine, messages):
 
     table.add_row(
         "Session messages",
-        str(len(messages))
+        str(session.message_count())
+    )
+
+    table.add_row(
+        "Completed turns",
+        str(session.turn_count())
     )
 
     table.add_row(
         "Complexity threshold",
         str(engine.router.threshold)
+    )
+
+    table.add_row(
+        "Context management",
+        "Enabled" if engine.context_enabled
+        else "Disabled"
     )
 
     for key, value in engine.last_metrics.items():
@@ -172,6 +201,84 @@ def display_routing_decision(engine):
     console.print(table)
 
 
+def display_session(session):
+
+    statistics = session.get_statistics()
+
+    table = Table(
+        title="Conversation Session",
+        border_style="cyan"
+    )
+
+    table.add_column("Property")
+    table.add_column("Value", style="cyan")
+
+    for key, value in statistics.items():
+
+        table.add_row(
+            key.replace("_", " ").title(),
+            str(value)
+        )
+
+    console.print(table)
+
+
+def display_context(engine):
+
+    statistics = engine.get_context_statistics()
+
+    table = Table(
+        title="Context Diagnostics - Last Request",
+        border_style="cyan"
+    )
+
+    table.add_column("Property")
+    table.add_column("Value")
+
+    for key, value in statistics.items():
+
+        table.add_row(
+            key.replace("_", " ").title(),
+            str(value)
+        )
+
+    console.print(table)
+
+    if not statistics.get("prepared"):
+
+        console.print(
+            "[dim]No context has been prepared yet.[/]"
+        )
+
+        return
+
+    available = statistics["available_tokens"]
+    used = statistics["estimated_tokens"]
+
+    utilisation = (
+        used / available * 100
+        if available > 0
+        else 0
+    )
+
+    console.print(
+        f"Estimated context utilisation: "
+        f"{utilisation:.1f}%"
+    )
+
+    if statistics["was_trimmed"]:
+
+        console.print(
+            "[yellow]Older messages were excluded "
+            "from the last inference request.[/]"
+        )
+
+        console.print(
+            "[dim]Full conversation history "
+            "remains in the session.[/]"
+        )
+
+
 def display_processing_mode(engine):
 
     mode = engine.get_mode()
@@ -206,14 +313,15 @@ def main():
 
         return
 
+    session = ConversationSession()
+
     display_banner(engine)
 
     console.print(
         "[dim]Commands: /auto, /reflex, /cognitive, "
-        "/route, /status, /clear, /help, /exit[/dim]\n"
+        "/route, /status, /session, /context, "
+        "/clear, /new, /help, /exit[/dim]\n"
     )
-
-    messages = []
 
     while True:
 
@@ -280,19 +388,40 @@ def main():
 
             if command == "/status":
 
-                display_status(engine, messages)
+                display_status(engine, session)
+
+                continue
+
+            if command == "/session":
+
+                display_session(session)
+
+                continue
+
+            if command == "/context":
+
+                display_context(engine)
 
                 continue
 
             if command == "/clear":
 
-                messages.clear()
-
-                engine.last_decision = None
-                engine.last_metrics = {}
+                session.clear()
+                engine.clear_diagnostics()
 
                 console.print(
                     "[dim]Conversation context cleared.[/]"
+                )
+
+                continue
+
+            if command == "/new":
+
+                session.reset()
+                engine.clear_diagnostics()
+
+                console.print(
+                    "[cyan]New conversation session created.[/]"
                 )
 
                 continue
@@ -311,17 +440,16 @@ def main():
 
                 continue
 
-            messages.append({
-                "role": "user",
-                "content": user_input
-            })
-
-            response = ""
+            response_parts = []
             response_started = False
 
             try:
 
-                stream = engine.generate(messages)
+                session.add_user_message(user_input)
+
+                stream = engine.generate(
+                    session.get_messages()
+                )
 
                 for chunk in stream:
 
@@ -336,7 +464,7 @@ def main():
 
                         response_started = True
 
-                    response += chunk
+                    response_parts.append(chunk)
 
                     console.print(
                         chunk,
@@ -346,9 +474,54 @@ def main():
                         emoji=False
                     )
 
+                response = "".join(response_parts)
+
+                if response.strip():
+
+                    session.add_assistant_message(
+                        response
+                    )
+
+                else:
+
+                    session.rollback_pending()
+
+                    console.print(
+                        "\n[yellow]No visible response received.[/]"
+                    )
+
+                if (
+                    engine.last_metrics.get(
+                        "completion_reason"
+                    ) == "length"
+                ):
+
+                    console.print(
+                        "\n[yellow]Generation limit reached. "
+                        "The response may be incomplete.[/]"
+                    )
+
+                console.print()
+
+            except ContextBudgetError as error:
+
+                session.rollback_pending()
+
+                console.print(
+                    "\n[yellow]Request exceeds the "
+                    "available context budget.[/]"
+                )
+
+                console.print(str(error), markup=False)
+
+                console.print(
+                    "[dim]Try a shorter request or "
+                    "split it into smaller parts.[/]\n"
+                )
+
             except Exception as error:
 
-                messages.pop()
+                session.rollback_pending()
 
                 console.print(
                     "\n[red]Inference failed.[/]"
@@ -359,26 +532,11 @@ def main():
                     markup=False
                 )
 
-                continue
-
-            if response:
-
-                messages.append({
-                    "role": "assistant",
-                    "content": response
-                })
-
-            else:
-
-                messages.pop()
-
-                console.print(
-                    "[yellow]No response received.[/]"
-                )
-
-            console.print("\n")
+                console.print()
 
         except (KeyboardInterrupt, EOFError):
+
+            session.rollback_pending()
 
             console.print(
                 "\n[cyan]December: Session terminated.[/]"

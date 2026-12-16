@@ -32,10 +32,12 @@
     }
     },
     "conversation": {
-        "persistent_memory": false
-    },
-    "logging": {
+    "persistent_memory": false,
+    "context_management": {
         "enabled": true,
-        "level": "INFO"
+        "system_prompt_tokens": 2000,
+        "reserved_response_tokens": 800,
+        "safety_margin": 128
+    }
     }
 }
