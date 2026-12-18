@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="assets/genesis-banner.png" alt="December GENESIS" width="100%">
+</p>
 # DECEMBER
 
 ### Personal Cognitive Intelligence System
