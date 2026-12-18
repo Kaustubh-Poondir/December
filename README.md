@@ -1,544 +1,173 @@
-\# DECEMBER
+# DECEMBER
 
+### Personal Cognitive Intelligence System
 
-
-\### Personal Cognitive Intelligence System
-
-
-
-\*\*Version 0.1.0 · GENESIS\*\*
-
-
+**v0.1.0 · GENESIS**
 
 December is a local-first personal AI assistant designed to evolve into an intelligent, reliable, natural, and personalised digital companion.
 
-
-
-Rather than acting as a thin interface over a language model, December is being developed as a modular AI system with its own inference routing, conversation management, context control, personality layer, and evaluation infrastructure.
-
-
-
-> \*\*GENESIS\*\* establishes the foundation on which December's future intelligence, memory, automation, voice, and multimodal capabilities will be built.
-
-
-
-\---
-
-
-
-\## Overview
-
-
-
-December currently runs locally using \*\*Qwen3 8B through Ollama\*\* and provides an application layer around the underlying language model.
-
-
-
-The system can automatically decide how much inference capability a request requires, maintain conversational context within defined limits, stream responses, apply a consistent personality layer, and evaluate its behaviour through a dedicated benchmarking framework.
-
-
-
-The project prioritises reliability and architecture before adding higher-level capabilities.
-
-
-
-\## Design Philosophy
-
-
-
-December is built around several principles:
-
-
-
-\- \*\*Local-first intelligence\*\* — core inference runs locally whenever practical.
-
-\- \*\*Privacy and user control\*\* — personal AI should remain under the user's control.
-
-\- \*\*Reliability before complexity\*\* — foundations are validated before more capabilities are introduced.
-
-\- \*\*Modular architecture\*\* — components should be replaceable and extensible.
-
-\- \*\*Adaptive intelligence\*\* — not every request requires the same inference strategy.
-
-\- \*\*Natural interaction\*\* — the assistant should feel conversational rather than mechanical.
-
-\- \*\*Low operational cost\*\* — the system should not depend on mandatory cloud subscriptions.
-
-
-
-\## Current Capabilities
-
-
-
-\### Local LLM Inference
-
-
-
-December uses \*\*Ollama\*\* to run Qwen3 8B locally.
-
-
-
-\### Adaptive Intelligence Routing
-
-
-
-Requests can automatically be routed between different inference strategies depending on their requirements.
-
-
-
-December currently supports:
-
-
-
-\- \*\*Reflex mode\*\* — optimized for lightweight and straightforward interactions.
-
-\- \*\*Cognitive mode\*\* — used when deeper reasoning is appropriate.
-
-\- \*\*Automatic routing\*\* — selects the appropriate mode automatically.
-
-\- \*\*Manual override\*\* — allows explicit control over the inference mode.
-
-
-
-\### Conversation Management
-
-
-
-December maintains structured conversation sessions and manages the amount of conversation history supplied to the model.
-
-
-
-Current functionality includes:
-
-
-
-\- Conversation session management
-
-\- Automatic context budgeting
-
-\- Conversation history trimming
-
-\- Streaming responses
-
-
-
-\### Personality Layer
-
-
-
-Identity and behavioural configuration are separated from the core inference engine, allowing December's interaction style to evolve independently from the underlying model.
-
-
-
-\### Evaluation \& Benchmarking
-
-
-
-GENESIS includes a dedicated evaluation framework for measuring system behaviour.
-
-
-
-The framework includes:
-
-
-
-\- Structured evaluation datasets
-
-\- Routing evaluation
-
-\- Response evaluation
-
-\- Performance statistics
-
-\- Manual review support
-
-\- Reproducible baseline results
-
-
-
-\---
-
-
-
-\## Architecture
-
-
-
-December is divided into focused modules rather than being implemented as a single inference script.
-
-
+Built around Qwen3 8B and Ollama, December provides adaptive inference routing, conversation management, context budgeting, personality configuration, and an evaluation framework.
+
+## Design Philosophy
+
+- Local-first intelligence and user control
+- Reliability before complexity
+- Modular and extensible architecture
+- Adaptive inference and natural interaction
+- No mandatory cloud subscriptions
+
+## Current Capabilities
+
+- Local LLM inference through Ollama
+- Reflex and cognitive inference modes
+- Automatic intelligence routing and manual overrides
+- Conversation session management
+- Context budgeting and history trimming
+- Streaming responses and inference diagnostics
+- Configurable personality layer
+- Evaluation and benchmarking infrastructure
+
+## Architecture
+
+Conceptual overview of the inference pipeline:
+
+```mermaid
+flowchart TD
+    U[User] --> I[December Interface]
+    I --> C[Conversation and Context Management]
+    C --> R[Intelligence Router]
+    R --> A[Reflex Mode]
+    R --> B[Cognitive Mode]
+    A --> E[Inference Engine]
+    B --> E
+    E --> M[Ollama / Qwen3 8B]
+    M --> S[Streaming Response]
+```
+
+### Intelligence Modes
+
+| Mode | Purpose |
+| --- | --- |
+| Reflex | Lightweight, straightforward interactions |
+| Cognitive | Requests requiring deeper reasoning |
+| Automatic | Selects an inference mode based on the request |
+| Manual override | Allows explicit selection of an inference mode |
+
+## Project Structure
 
 ```text
-
-December
-
-│
-
+December/
 ├── benchmarks/
-
 │   ├── datasets/
-
 │   ├── results/
-
 │   ├── evaluator.py
-
 │   ├── metrics.py
-
-│   └── run\_evaluation.py
-
-│
-
+│   └── run_evaluation.py
 ├── configs/
-
 │   └── settings.json
-
-│
-
 ├── december/
-
 │   ├── conversation/
-
 │   │   ├── context.py
-
 │   │   └── session.py
-
-│   │
-
 │   ├── core/
-
 │   │   ├── config.py
-
 │   │   ├── engine.py
-
 │   │   ├── modes.py
-
 │   │   └── router.py
-
-│   │
-
 │   └── personality/
-
 │       ├── profile.json
-
-│       └── system\_prompt.txt
-
-│
-
+│       └── system_prompt.txt
 ├── docs/
-
 ├── models/
-
+│   └── Modelfile
 ├── tests/
-
 ├── main.py
-
 ├── requirements.txt
-
-└── start\_december.ps1
-
+└── start_december.ps1
 ```
 
+## Technology Stack
 
+Python · Ollama · Qwen3 8B · Rich · Pytest · Git
 
-At a high level:
+## Getting Started
 
+### Prerequisites
 
+- Python
+- [Ollama](https://ollama.com/)
+- Hardware capable of running Qwen3 8B locally
 
-```text
-
-User
-
-&#x20; │
-
-&#x20; ▼
-
-December Interface
-
-&#x20; │
-
-&#x20; ▼
-
-Conversation / Context Management
-
-&#x20; │
-
-&#x20; ▼
-
-Intelligence Router
-
-&#x20; │
-
-&#x20; ├── Reflex
-
-&#x20; │
-
-&#x20; └── Cognitive
-
-&#x20; │
-
-&#x20; ▼
-
-Inference Engine
-
-&#x20; │
-
-&#x20; ▼
-
-Ollama / Qwen3 8B
-
-&#x20; │
-
-&#x20; ▼
-
-Streaming Response
-
-```
-
-
-
-\## Technology Stack
-
-
-
-\- \*\*Python\*\*
-
-\- \*\*Ollama\*\*
-
-\- \*\*Qwen3 8B\*\*
-
-\- \*\*Rich\*\*
-
-\- \*\*Pytest\*\*
-
-\- \*\*Git\*\*
-
-
-
-\## Getting Started
-
-
-
-\### Requirements
-
-
-
-Before running December, ensure that you have:
-
-
-
-\- Python installed
-
-\- Ollama installed and running
-
-\- A compatible local Qwen3 model available
-
-
-
-Clone the repository:
-
-
-
-```bash
-
-git clone https://github.com/Kaustubh-Poondir/December.git
-
-cd December
-
-```
-
-
-
-Create a virtual environment:
-
-
-
-```bash
-
-python -m venv .venv
-
-```
-
-
-
-Activate it and install the dependencies:
-
-
-
-```bash
-
-pip install -r requirements.txt
-
-```
-
-
-
-December's model and runtime configuration can then be adjusted through the project's configuration files.
-
-
-
-\## Running December
-
-
-
-The main application can be started with:
-
-
-
-```bash
-
-python main.py
-
-```
-
-
-
-On Windows, the included PowerShell launcher can also be used:
-
-
+### Installation (Windows PowerShell)
 
 ```powershell
-
-.\\start\_december.ps1
-
+git clone https://github.com/Kaustubh-Poondir/December.git
+cd December
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
+Ensure Ollama is running and the model required by `configs/settings.json` is available. Review `models/Modelfile` for the custom model configuration and adjust local paths and settings for your environment before launching.
 
+### Running December
 
-\## Testing
-
-
-
-December GENESIS includes an automated regression test suite covering its core architecture and evaluation infrastructure.
-
-
-
-Run the test suite with:
-
-
-
-```bash
-
-pytest
-
+```powershell
+python main.py
 ```
 
+A Windows PowerShell launcher is also provided. Review its local paths and settings before use:
 
+```powershell
+.\start_december.ps1
+```
 
-\*\*GENESIS release status: 100 tests passing.\*\*
+## Testing
 
+```powershell
+python -m pytest
+```
 
+**GENESIS release baseline: 100 passing automated tests.**
 
-\## Evaluation
+The regression suite covers conversation management, context budgeting, routing, evaluation, and metrics.
 
+## Evaluation and Benchmarking
 
+The `benchmarks/` directory contains structured evaluation datasets, routing and response evaluation, performance statistics, and manual review support.
 
-The benchmarking framework is located under `benchmarks/`.
+- [GENESIS baseline documentation](docs/genesis_baseline.md)
+- [Evaluation dataset](benchmarks/datasets/genesis_baseline.json)
+- [Reviewed baseline results](benchmarks/results/genesis_baseline_reviewed.json)
 
+These resources establish a baseline against which future versions can be evaluated.
 
+## GENESIS — v0.1.0
 
-It is designed to evaluate December independently from the main interactive application and provides a foundation for comparing future versions against the GENESIS baseline.
+GENESIS is December's first development milestone. It establishes the engineering foundation for a personal AI assistant rather than attempting to deliver a finished product.
 
+- [Release documentation](docs/genesis_release.md)
+- [Source at v0.1.0](https://github.com/Kaustubh-Poondir/December/tree/v0.1.0)
 
+## Roadmap
 
-Baseline documentation and reviewed results are included in the repository.
+Planned areas of development:
 
+- Persistent memory
+- Voice interaction
+- Automation and tool use
+- Improved adaptive intelligence
+- More natural conversational behaviour
+- Expanded evaluation
+- Multimodal capabilities
+- Deeper personalisation
 
+## Project Status
 
-\## GENESIS — v0.1.0
+**Active development · GENESIS v0.1.0**
 
+December is an experimental personal AI system. Future capabilities will be introduced incrementally as the underlying architecture matures.
 
+---
 
-GENESIS is the first development milestone of December.
-
-
-
-Its purpose is not to represent a finished personal assistant. It establishes the engineering foundation required to build one.
-
-
-
-GENESIS delivers:
-
-
-
-\- Local language-model inference
-
-\- Adaptive intelligence routing
-
-\- Reflex and cognitive modes
-
-\- Manual inference overrides
-
-\- Conversation session management
-
-\- Context budgeting and history trimming
-
-\- Streaming responses
-
-\- Personality configuration
-
-\- Evaluation and benchmarking infrastructure
-
-\- Automated regression testing
-
-
-
-Future versions will build on this baseline rather than replacing it with an entirely different architecture.
-
-
-
-\## Roadmap
-
-
-
-Future development is expected to explore:
-
-
-
-\- Persistent memory
-
-\- Voice interaction
-
-\- Automation and tool use
-
-\- Improved adaptive intelligence
-
-\- More natural conversational behaviour
-
-\- Expanded evaluation
-
-\- Multimodal capabilities
-
-\- Deeper personalisation
-
-
-
-These capabilities will be introduced incrementally as the underlying architecture matures.
-
-
-
-\## Project Status
-
-
-
-\*\*Active Development\*\*
-
-
-
-Current stable milestone:
-
-
-
-`v0.1.0 — GENESIS`
-
-
-
-December is an experimental personal AI system and remains under active development.
-
-
-
-\---
-
-
-
-\*\*December — intelligence that grows with its architecture.\*\*
-
+*December — intelligence that grows with its architecture.*
