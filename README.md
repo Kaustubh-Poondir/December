@@ -1,3 +1,4 @@
+[![December CI](https://github.com/Kaustubh-Poondir/December/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Kaustubh-Poondir/December/actions/workflows/ci.yml)
 <p align="center">
   <img src="assets/genesis-banner.png" alt="December GENESIS" width="100%">
 </p>
