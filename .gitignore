@@ -13,3 +13,6 @@ training/exports/
 
 data/
 logs/
+# Generated benchmark results
+benchmarks/results/*
+!benchmarks/results/genesis_baseline_reviewed.json
